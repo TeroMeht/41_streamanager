@@ -1,0 +1,32 @@
+[project]
+name = "41_streamanager"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "TeroMeht", email = "mehtanen.tero@outlook.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "asyncpg>=0.32.0",
+    "data-sources",
+    "indicators",
+    "pandas>=3.1.2",
+    "psycopg2-binary>=2.9.13",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "requests>=2.34.2",
+]
+
+
+[dependency-groups]
+dev = [
+    "deptry>=0.25.1",
+]
+[tool.deptry.package_module_name_map]
+data-sources = "data_sources"
+psycopg2-binary = "psycopg2"
+
+[tool.uv.sources]
+data-sources = { path = "../data_sources", editable = true }
+indicators = { path = "../indicators", editable = true }

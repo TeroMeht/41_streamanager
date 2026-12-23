@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: 41_streamanager-postgres
+    restart: unless-stopped
+    env_file:
+      - ${ENV_REPO_DIR:-../../env-repo}/41_streamanager.env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5435:5432" 
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d 41_streamanager"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: ..               # needed for ../data_sources and ../indicators
+      dockerfile: 41_streamanager/DockerFile
+    container_name: 41_streamanager-app
+    restart: unless-stopped
+    init: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - ${ENV_REPO_DIR:-../../env-repo}/41_streamanager.env
+    environment:
+      ENV_REPO: /codebase/env-repo
+      TZ: Europe/Helsinki
+    volumes:
+      - ${ENV_REPO_DIR:-../../env-repo}:/codebase/env-repo:ro
+      - ./logs:/app/41_streamanager/logs
+
+volumes:
+  postgres_data:
